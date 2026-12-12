@@ -9,7 +9,7 @@ import me.shedaniel.rei.api.client.gui.widgets.Widgets;
 import me.shedaniel.rei.api.client.registry.display.DisplayCategory;
 import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.util.EntryStacks;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -59,11 +59,11 @@ public class ReiMechanicalDryingBasinCategory implements DisplayCategory<ReiMech
             Identifier texture = Identifier.fromNamespaceAndPath(org.cyclops.integrateddynamicscompat.Reference.MOD_ID, "textures/gui/drying_basin_gui_jei.png");
 
             // Background
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, startPoint.x, startPoint.y, 0, 0, 93, 53, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, startPoint.x, startPoint.y, 0, 0, 93, 53, 256, 256);
 
             // Progress bar
             int height = Mth.ceil(System.currentTimeMillis() / 250d % 18d);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, startPoint.x + 43, startPoint.y + 11 + (18 - height), 94, (18 - height), 11, height, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, startPoint.x + 43, startPoint.y + 11 + (18 - height), 94, (18 - height), 11, height, 256, 256);
         }));
 
         widgets.add(Widgets.createSlot(new Point(startPoint.x + 2, startPoint.y + 8))

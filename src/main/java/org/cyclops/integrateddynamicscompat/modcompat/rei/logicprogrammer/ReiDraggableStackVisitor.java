@@ -10,8 +10,8 @@ import me.shedaniel.rei.api.common.entry.type.VanillaEntryTypes;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidInstance;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidType;
 import org.apache.commons.compress.utils.Lists;
 import org.cyclops.cyclopscore.helper.IModHelpers;
 import org.cyclops.cyclopscore.inventory.slot.SlotExtended;
@@ -40,7 +40,7 @@ public class ReiDraggableStackVisitor implements DraggableStackVisitor<Container
         // REI exposes fluids as platform-independent fluidstacks, so convert them to NeoForge fluidstacks first.
         if (entryStack.getType() == VanillaEntryTypes.FLUID) {
             dev.architectury.fluid.FluidStack fluidStack = (dev.architectury.fluid.FluidStack) entryStack.getValue();
-            int amount = (int) (fluidStack.getAmount() * FluidType.BUCKET_VOLUME
+            int amount = (int) (fluidStack.getAmount() * FluidInstance.BUCKET_VOLUME
                     / dev.architectury.fluid.FluidStack.bucketAmount());
             return LogicProgrammerIngredientConverters.fluidStackToItemStack(
                     new FluidStack(fluidStack.getFluid().builtInRegistryHolder(), amount, fluidStack.getPatch()));
@@ -85,7 +85,7 @@ public class ReiDraggableStackVisitor implements DraggableStackVisitor<Container
     @Override
     public DraggedAcceptorResult acceptDraggedStack(DraggingContext<ContainerScreenLogicProgrammerBase<?>> context, DraggableStack stack) {
         ContainerScreenLogicProgrammerBase<?> screen = context.getScreen();
-        if (screen.getHoveredSlot() instanceof SlotExtended slotExtended && slotExtended.isPhantom()) {
+        if (screen.getRawHoveredSlot() instanceof SlotExtended slotExtended && slotExtended.isPhantom()) {
             ItemStack itemStack = convertItemStack(stack);
             if (itemStack != null) {
                 JeiReiHelpers.setStackInSlot(screen, slotExtended.getContainerSlot(), itemStack);
