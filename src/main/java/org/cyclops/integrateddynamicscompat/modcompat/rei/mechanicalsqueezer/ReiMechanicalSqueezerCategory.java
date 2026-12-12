@@ -12,7 +12,7 @@ import me.shedaniel.rei.api.common.category.CategoryIdentifier;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.api.common.util.EntryStacks;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -66,11 +66,11 @@ public class ReiMechanicalSqueezerCategory implements DisplayCategory<ReiMechani
             Identifier texture = Identifier.fromNamespaceAndPath(org.cyclops.integrateddynamicscompat.Reference.MOD_ID, "textures/gui/mechanical_squeezer_gui_jei.png");
 
             // Background
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, startPoint.x, startPoint.y, 0, 0, 116, 53, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, startPoint.x, startPoint.y, 0, 0, 116, 53, 256, 256);
 
             // Progress bar
             int height = Mth.ceil(System.currentTimeMillis() / 250d % 11d);
-            graphics.blit(RenderPipelines.GUI_TEXTURED, texture, startPoint.x + 45, startPoint.y + 21, 116, 0, 4, height, 256, 256);
+            graphics.blit(GuiPipeline.TEXTURED, texture, startPoint.x + 45, startPoint.y + 21, 116, 0, 4, height, 256, 256);
         }));
 
         widgets.add(Widgets.createSlot(new Point(startPoint.x + 2, startPoint.y + 18))
