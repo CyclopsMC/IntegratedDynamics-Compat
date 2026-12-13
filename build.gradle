@@ -167,7 +167,8 @@ dependencies {
     compileOnly("me.shedaniel.cloth:cloth-config-neoforge:$cloth_config_version"); // https://maven.shedaniel.me/me/shedaniel/cloth/cloth-config-neoforge/
     compileOnly("dev.architectury:architectury-neoforge:$architectury_version"); // https://maven.shedaniel.me/dev/architectury/architectury-neoforge/
 
-    implementation("curse.maven:jade-324717:${jade_version}") // https://www.curseforge.com/minecraft/mc-mods/jade
+    // TODO: restore to implementation once Jade no longer crashes the NeoForge 26.4 client
+    compileOnly("curse.maven:jade-324717:${jade_version}") // https://www.curseforge.com/minecraft/mc-mods/jade
 
 //    implementation("curse.maven:create-aeronautics-676721:${create_aeronautics_version}")
 //    implementation("curse.maven:sable-1312371:${sable_version}")
