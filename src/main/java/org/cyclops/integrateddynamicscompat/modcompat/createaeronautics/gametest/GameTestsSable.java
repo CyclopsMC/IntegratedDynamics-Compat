@@ -4,8 +4,10 @@ import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3i;
 import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
+import dev.ryanhcode.sable.companion.math.Pose3d;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
+import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -25,6 +27,7 @@ import org.cyclops.integrateddynamics.api.part.PartPos;
 import org.cyclops.integrateddynamics.core.helper.PartHelpers;
 import org.cyclops.integrateddynamics.core.part.PartTypes;
 import org.cyclops.integrateddynamicscompat.Reference;
+import org.joml.Vector3d;
 
 import java.util.List;
 
@@ -64,28 +67,59 @@ public class GameTestsSable {
         throw new IllegalStateException("No cable found in sub-level plot " + bb);
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
-    public void testSableSubLevelBreakPart(GameTestHelper helper) {
+    /**
+     * Rotate the sub-level around the cable's center, break the part at the given side of the cable
+     * as a player looking at that side in world space, and check that only that part was removed.
+     */
+    private static void testBreakPart(GameTestHelper helper, double yawRadians, Direction side) {
         ServerLevel level = helper.getLevel();
         ServerSubLevel subLevel = assembleCableWithParts(helper);
         BlockPos plotPos = findCable(level, subLevel);
 
-        // Break the display panel as a player north of the cable in world space, looking south
-        Vec3 center = subLevel.logicalPose().transformPosition(plotPos.getCenter());
+        Pose3d pose = subLevel.logicalPose();
+        Vec3 center = pose.transformPosition(plotPos.getCenter());
+        pose.orientation().rotateY(yawRadians);
+        Vec3 offset = center.subtract(pose.transformPosition(plotPos.getCenter()));
+        pose.position().add(offset.x, offset.y, offset.z);
+
+        Vector3d normal = pose.transformNormal(new Vector3d(side.getStepX(), side.getStepY(), side.getStepZ()));
+        Vec3 eyePos = center.add(new Vec3(normal.x, normal.y, normal.z).scale(1.5));
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_PICKAXE));
-        player.setPos(center.x, center.y - player.getEyeHeight(), center.z - 1.5);
+        player.setPos(eyePos.x, eyePos.y - player.getEyeHeight(), eyePos.z);
+        player.lookAt(EntityAnchorArgument.Anchor.EYES, center);
         level.getBlockState(plotPos).onDestroyedByPlayer(level, plotPos, player, true, level.getFluidState(plotPos));
 
-        boolean panelPresent = PartHelpers.getPart(PartPos.of(level, plotPos, Direction.NORTH)) != null;
-        boolean readerPresent = PartHelpers.getPart(PartPos.of(level, plotPos, Direction.EAST)) != null;
+        Direction otherSide = side == Direction.NORTH ? Direction.EAST : Direction.NORTH;
+        boolean targetPresent = PartHelpers.getPart(PartPos.of(level, plotPos, side)) != null;
+        boolean otherPresent = PartHelpers.getPart(PartPos.of(level, plotPos, otherSide)) != null;
         boolean cablePresent = level.getBlockState(plotPos).is(RegistryEntries.BLOCK_CABLE.value());
         SubLevelContainer.getContainer(level).removeSubLevel(subLevel, SubLevelRemovalReason.REMOVED);
 
-        helper.assertFalse(panelPresent, "Display panel was not removed");
-        helper.assertTrue(readerPresent, "Entity reader was removed");
+        helper.assertFalse(targetPresent, "Targeted part at " + side + " was not removed");
+        helper.assertTrue(otherPresent, "Other part at " + otherSide + " was removed");
         helper.assertTrue(cablePresent, "Cable was removed");
         helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testSableSubLevelBreakPart(GameTestHelper helper) {
+        testBreakPart(helper, 0, Direction.NORTH);
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testSableSubLevelRotatedBreakPart(GameTestHelper helper) {
+        testBreakPart(helper, Math.PI / 2, Direction.NORTH);
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testSableSubLevelRotatedBreakOtherPart(GameTestHelper helper) {
+        testBreakPart(helper, Math.PI / 2, Direction.EAST);
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testSableSubLevelRotatedDiagonalBreakPart(GameTestHelper helper) {
+        testBreakPart(helper, Math.PI / 4, Direction.EAST);
     }
 
 }
