@@ -5,7 +5,7 @@ import org.cyclops.cyclopscore.modcompat.IModCompat;
 import org.cyclops.integrateddynamicscompat.Reference;
 
 /**
- * Mod compat for the Create Aeronautics mod.
+ * Mod compat for Sable, which is used by mods such as Create Aeronautics.
  * @author rubensworks
  *
  */
@@ -13,7 +13,7 @@ public class CreateAeronauticsModCompat implements IModCompat {
 
     @Override
     public String getId() {
-        return Reference.MOD_CREATEAERONAUTICS;
+        return Reference.MOD_SABLE;
     }
 
     @Override
@@ -23,7 +23,7 @@ public class CreateAeronauticsModCompat implements IModCompat {
 
     @Override
     public String getComment() {
-        return "Create Aeronautics support.";
+        return "Sable support, which is used by mods such as Create Aeronautics.";
     }
 
     @Override

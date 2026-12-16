@@ -19,5 +19,5 @@ public class Reference {
     public static final String MOD_WAILA = "waila";
     public static final String MOD_REFINEDSTORAGE = "refinedstorage";
     public static final String MOD_TERRABLENDER = "terrablender";
-    public static final String MOD_CREATEAERONAUTICS = "aeronautics";
+    public static final String MOD_SABLE = "sable";
 }
