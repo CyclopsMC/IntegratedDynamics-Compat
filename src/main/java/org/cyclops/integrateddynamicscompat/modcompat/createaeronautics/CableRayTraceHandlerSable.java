@@ -10,7 +10,7 @@ import org.cyclops.integrateddynamics.core.block.BlockRayTraceResultComponent;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Handles ray tracing for sub-levels in Create Aeronautics by projecting sub-level coordinates out into the main level.
+ * Handles ray tracing for Sable sub-levels (e.g. from Create Aeronautics) by projecting sub-level coordinates out into the main level.
  * @author rubensworks
  */
 public class CableRayTraceHandlerSable implements ICableRayTraceHandler {
