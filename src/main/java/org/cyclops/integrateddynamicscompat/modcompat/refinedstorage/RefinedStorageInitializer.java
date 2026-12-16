@@ -2,6 +2,7 @@ package org.cyclops.integrateddynamicscompat.modcompat.refinedstorage;
 
 import com.google.common.collect.Lists;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
 import org.cyclops.cyclopscore.init.IModBase;
 import org.cyclops.cyclopscore.init.ModBase;
 import org.cyclops.cyclopscore.modcompat.ICompatInitializer;
@@ -16,6 +17,7 @@ import org.cyclops.integrateddynamicscompat.Reference;
 import org.cyclops.integrateddynamicscompat.modcompat.refinedstorage.aspect.RefinedStorageAspects;
 import org.cyclops.integrateddynamicscompat.modcompat.refinedstorage.aspect.ValueTypeListProxyPositionedNetworkMasterFluidInventory;
 import org.cyclops.integrateddynamicscompat.modcompat.refinedstorage.aspect.ValueTypeListProxyPositionedNetworkMasterItemInventory;
+import org.cyclops.integrateddynamicscompat.modcompat.refinedstorage.gametest.GameTestsAspectsRefinedStorage;
 
 /**
  * @author rubensworks
@@ -35,6 +37,7 @@ public class RefinedStorageInitializer implements ICompatInitializer {
     @Override
     public void initialize(IModBase mod) {
         ((ModBase) mod).getModEventBus().addListener(this::setup);
+        ((ModBase) mod).getModEventBus().addListener(this::registerGameTests);
     }
 
     protected void setup(IntegratedDynamicsSetupEvent event) {
@@ -64,6 +67,10 @@ public class RefinedStorageInitializer implements ICompatInitializer {
         POSITIONED_MASTERFLUIDINVENTORY = ValueTypeListProxyFactories.REGISTRY.register(
                 new ValueTypeListProxyNBTFactory<>(ResourceLocation.fromNamespaceAndPath(Reference.MOD_REFINEDSTORAGE, "positioned_fluid_inventory"),
                         ValueTypeListProxyPositionedNetworkMasterFluidInventory.class));
+    }
+
+    protected void registerGameTests(RegisterGameTestsEvent event) {
+        event.register(GameTestsAspectsRefinedStorage.class);
     }
 
 }
