@@ -20,7 +20,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.cyclops.integrateddynamics.RegistryEntries;
 import org.cyclops.integrateddynamics.api.part.PartPos;
@@ -35,7 +34,7 @@ import java.util.List;
  * Game tests for cables on Sable sub-levels.
  * @author rubensworks
  */
-@GameTestHolder(Reference.MOD_ID)
+// Not a @GameTestHolder, as those are always loaded, which crashes without Sable. Registered by CreateAeronauticsInitializer.
 @PrefixGameTestTemplate(false)
 public class GameTestsSable {
 
@@ -102,22 +101,22 @@ public class GameTestsSable {
         helper.succeed();
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testSableSubLevelBreakPart(GameTestHelper helper) {
         testBreakPart(helper, 0, Direction.NORTH);
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testSableSubLevelRotatedBreakPart(GameTestHelper helper) {
         testBreakPart(helper, Math.PI / 2, Direction.NORTH);
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testSableSubLevelRotatedBreakOtherPart(GameTestHelper helper) {
         testBreakPart(helper, Math.PI / 2, Direction.EAST);
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testSableSubLevelRotatedDiagonalBreakPart(GameTestHelper helper) {
         testBreakPart(helper, Math.PI / 4, Direction.EAST);
     }

@@ -26,7 +26,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import org.apache.commons.lang3.tuple.Pair;
 import org.cyclops.cyclopscore.helper.BlockEntityHelpers;
@@ -54,7 +53,7 @@ import static org.cyclops.integrateddynamics.gametest.GameTestHelpersIntegratedD
  * Game tests for the Refined Storage integration aspects.
  * @author rubensworks
  */
-@GameTestHolder(Reference.MOD_ID)
+// Not a @GameTestHolder, as those are always loaded, which crashes without Refined Storage. Registered by RefinedStorageInitializer.
 @PrefixGameTestTemplate(false)
 public class GameTestsAspectsRefinedStorage {
 
@@ -146,14 +145,14 @@ public class GameTestsAspectsRefinedStorage {
 
     // ===== Read: BOOLEAN_APPLICABLE =====
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSNetworkApplicableTrue(GameTestHelper helper) {
         setupCreativeController(helper);
         testReadAspect(POS, helper, PartTypes.MACHINE_READER,
                 RefinedStorageAspects.Read.Network.BOOLEAN_APPLICABLE, ValueTypeBoolean.ValueBoolean.of(true));
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSNetworkApplicableFalse(GameTestHelper helper) {
         // Place a non-RS block - no network node, so BOOLEAN_APPLICABLE should be false
         helper.setBlock(POS.west(), Blocks.DIRT);
@@ -163,7 +162,7 @@ public class GameTestsAspectsRefinedStorage {
 
     // ===== Read: LIST_ITEMSTACKS =====
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSInventoryListItemStacksEmpty(GameTestHelper helper) {
         // Just a creative controller - no storage blocks, so no items can be stored
         setupCreativeController(helper);
@@ -179,7 +178,7 @@ public class GameTestsAspectsRefinedStorage {
                 });
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSInventoryListItemStacksWithItems(GameTestHelper helper) {
         setupNetworkWithItemStorage(helper);
         // Set up reader and create variable from it
@@ -216,7 +215,7 @@ public class GameTestsAspectsRefinedStorage {
 
     // ===== Read: LIST_FLUIDSTACKS =====
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSFluidListFluidStacksEmpty(GameTestHelper helper) {
         setupCreativeController(helper);
         testReadAspectPredicate(POS, helper, PartTypes.FLUID_READER,
@@ -231,7 +230,7 @@ public class GameTestsAspectsRefinedStorage {
                 });
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSFluidListFluidStacksWithFluids(GameTestHelper helper) {
         setupNetworkWithFluidStorage(helper);
         // Set up reader and create variable from it
@@ -269,7 +268,7 @@ public class GameTestsAspectsRefinedStorage {
 
     // ===== Read: LIST_CRAFTABLEITEMS =====
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSInventoryListCraftableItemsEmpty(GameTestHelper helper) {
         // No autocrafters set up, so no craftable items
         setupCreativeController(helper);
@@ -285,7 +284,7 @@ public class GameTestsAspectsRefinedStorage {
                 });
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSInventoryListCraftableItemsWithItems(GameTestHelper helper) {
         setupCreativeController(helper);
         // Set up reader and create variable from it
@@ -324,7 +323,7 @@ public class GameTestsAspectsRefinedStorage {
 
     // ===== Read: LIST_CRAFTINGITEMS =====
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSInventoryListCraftingItemsEmpty(GameTestHelper helper) {
         // No crafting tasks running, so no items being crafted
         setupCreativeController(helper);
@@ -340,7 +339,7 @@ public class GameTestsAspectsRefinedStorage {
                 });
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSInventoryListCraftingItemsWithItems(GameTestHelper helper) {
         setupNetworkWithItemStorage(helper);
         // Set up reader and create variable from it
@@ -384,7 +383,7 @@ public class GameTestsAspectsRefinedStorage {
 
     // ===== Write: ITEMSTACK_CRAFT =====
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSWriteItemStackCraft(GameTestHelper helper) {
         // Set up RS network and write aspect - no pattern available so ensureTask returns MISSING_RESOURCES, no crash
         setupCreativeController(helper);
@@ -394,7 +393,7 @@ public class GameTestsAspectsRefinedStorage {
         helper.succeedWhen(() -> helper.assertTrue(true, "Write aspect executed without crash"));
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSWriteItemStackCraftActual(GameTestHelper helper) {
         // RS controller reachable from POS.west(), storage also reachable from POS.north().west()
         setupNetworkWithItemStorageForWriteRead(helper);
@@ -442,7 +441,7 @@ public class GameTestsAspectsRefinedStorage {
 
     // ===== Write: LIST_CRAFT =====
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSWriteListCraft(GameTestHelper helper) {
         setupCreativeController(helper);
         testWriteAspectSetup(POS, helper, PartTypes.INVENTORY_WRITER,
@@ -452,7 +451,7 @@ public class GameTestsAspectsRefinedStorage {
         helper.succeedWhen(() -> helper.assertTrue(true, "Write aspect executed without crash"));
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSWriteListCraftActual(GameTestHelper helper) {
         setupNetworkWithItemStorageForWriteRead(helper);
         // Writer at POS writing a list with diamond
@@ -497,7 +496,7 @@ public class GameTestsAspectsRefinedStorage {
 
     // ===== Write: BOOLEAN_CANCELCRAFT =====
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSWriteBooleanCancelCraft(GameTestHelper helper) {
         // cancelAll() is called but no tasks running - should not crash
         setupCreativeController(helper);
@@ -515,7 +514,7 @@ public class GameTestsAspectsRefinedStorage {
         });
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSWriteBooleanCancelCraftActual(GameTestHelper helper) {
         setupNetworkWithItemStorageForWriteRead(helper);
         // Writer at POS: cancels all crafting tasks when triggered
@@ -570,7 +569,7 @@ public class GameTestsAspectsRefinedStorage {
 
     // ===== Write: ITEMSTACK_CANCELCRAFT =====
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSWriteItemStackCancelCraft(GameTestHelper helper) {
         // No matching task to cancel - should not crash
         setupCreativeController(helper);
@@ -580,7 +579,7 @@ public class GameTestsAspectsRefinedStorage {
         helper.succeedWhen(() -> helper.assertTrue(true, "Write aspect executed without crash"));
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSWriteItemStackCancelCraftActual(GameTestHelper helper) {
         setupNetworkWithItemStorageForWriteRead(helper);
         // Writer cancels crafting of diamond
@@ -634,7 +633,7 @@ public class GameTestsAspectsRefinedStorage {
 
     // ===== Write: LIST_CANCELCRAFT =====
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSWriteListCancelCraft(GameTestHelper helper) {
         // No matching tasks to cancel - should not crash
         setupCreativeController(helper);
@@ -645,7 +644,7 @@ public class GameTestsAspectsRefinedStorage {
         helper.succeedWhen(() -> helper.assertTrue(true, "Write aspect executed without crash"));
     }
 
-    @GameTest(template = TEMPLATE_EMPTY)
+    @GameTest(template = TEMPLATE_EMPTY, templateNamespace = Reference.MOD_ID)
     public void testRSWriteListCancelCraftActual(GameTestHelper helper) {
         setupNetworkWithItemStorageForWriteRead(helper);
         // Writer cancels crafting of a list containing diamond
