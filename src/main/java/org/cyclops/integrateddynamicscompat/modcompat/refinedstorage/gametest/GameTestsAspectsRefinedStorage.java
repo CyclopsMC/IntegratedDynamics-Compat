@@ -4,12 +4,10 @@ import com.refinedmods.refinedstorage.api.autocrafting.Ingredient;
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
 import com.refinedmods.refinedstorage.api.autocrafting.PatternLayout;
 import com.refinedmods.refinedstorage.api.autocrafting.PatternType;
-import com.refinedmods.refinedstorage.api.autocrafting.task.ExternalPatternSinkId;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskState;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.Network;
 import com.refinedmods.refinedstorage.api.network.autocrafting.AutocraftingNetworkComponent;
-import com.refinedmods.refinedstorage.api.network.impl.node.patternprovider.PatternProviderNetworkNode;
 import com.refinedmods.refinedstorage.api.network.storage.StorageNetworkComponent;
 import com.refinedmods.refinedstorage.api.resource.ResourceAmount;
 import com.refinedmods.refinedstorage.api.storage.Actor;
@@ -114,7 +112,7 @@ public class GameTestsAspectsRefinedStorage {
     /**
      * Add a simple internal crafting pattern (ingredient -> output) to the RS network programmatically.
      */
-    private static PatternProviderNetworkNode addPatternToNetwork(Network network, ItemResource ingredient, ItemResource output) {
+    private static void addPatternToNetwork(Network network, ItemResource ingredient, ItemResource output) {
         AutocraftingNetworkComponent autocrafting = network.getComponent(AutocraftingNetworkComponent.class);
         PatternLayout layout = new PatternLayout(
                 List.of(new Ingredient(1, List.of(ingredient))),
@@ -122,12 +120,8 @@ public class GameTestsAspectsRefinedStorage {
                 List.of(),
                 PatternType.INTERNAL
         );
-        Pattern pattern = new Pattern(UUID.randomUUID(), layout);
-        PatternProviderNetworkNode node = new PatternProviderNetworkNode(0, 1);
-        node.setId(ExternalPatternSinkId.create());
-        node.tryUpdatePattern(0, pattern);
-        autocrafting.onContainerAdded(() -> node);
-        return node;
+        GameTestPatternProvider provider = new GameTestPatternProvider(new Pattern(UUID.randomUUID(), layout));
+        autocrafting.onContainerAdded(() -> provider);
     }
 
     /**
