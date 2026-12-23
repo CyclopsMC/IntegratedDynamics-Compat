@@ -23,7 +23,7 @@ import java.util.List;
  * Provides a single pattern to an RS network, using only the public RS API.
  * Tasks are tracked but never stepped, so they remain visible until the end of the test.
  */
-class GameTestPatternProvider implements NetworkNode, PatternProvider {
+class PatternProviderGameTest implements NetworkNode, PatternProvider {
 
     private final ExternalPatternSinkId id = ExternalPatternSinkId.create();
     private final List<ParentContainer> parents = new ArrayList<>();
@@ -32,7 +32,7 @@ class GameTestPatternProvider implements NetworkNode, PatternProvider {
     @Nullable
     private Network network;
 
-    GameTestPatternProvider(Pattern pattern) {
+    PatternProviderGameTest(Pattern pattern) {
         this.pattern = pattern;
     }
 

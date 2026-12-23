@@ -120,7 +120,7 @@ public class GameTestsAspectsRefinedStorage {
                 List.of(),
                 PatternType.INTERNAL
         );
-        GameTestPatternProvider provider = new GameTestPatternProvider(new Pattern(UUID.randomUUID(), layout));
+        PatternProviderGameTest provider = new PatternProviderGameTest(new Pattern(UUID.randomUUID(), layout));
         autocrafting.onContainerAdded(() -> provider);
     }
 
