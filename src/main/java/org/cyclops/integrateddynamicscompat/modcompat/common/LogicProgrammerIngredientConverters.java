@@ -1,6 +1,7 @@
 package org.cyclops.integrateddynamicscompat.modcompat.common;
 
 import com.google.common.collect.Lists;
+import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -8,6 +9,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import javax.annotation.Nullable;
@@ -86,10 +88,9 @@ public final class LogicProgrammerIngredientConverters {
      * @return A bucket that is filled with the given fluid.
      */
     public static ItemStack fluidStackToItemStack(FluidStack fluidStack) {
-        ItemStack itemStack = new ItemStack(Items.BUCKET);
-        ItemAccess itemAccess = ItemAccess.forStack(itemStack);
-        ResourceHandler<FluidResource> fluidHandler = itemStack
-                .getCapability(Capabilities.Fluid.ITEM, itemAccess);
+        // A handler-backed access is needed, as ItemAccess.forStack can not change the item from empty to filled bucket.
+        ItemAccess itemAccess = ItemAccess.forHandlerIndexStrict(new ItemStacksResourceHandler(NonNullList.of(ItemStack.EMPTY, new ItemStack(Items.BUCKET))), 0);
+        ResourceHandler<FluidResource> fluidHandler = itemAccess.getCapability(Capabilities.Fluid.ITEM);
         if (fluidHandler == null) {
             throw new IllegalStateException("Could not find a fluid handler on the bucket item, some mod must be messing with things.");
         }
