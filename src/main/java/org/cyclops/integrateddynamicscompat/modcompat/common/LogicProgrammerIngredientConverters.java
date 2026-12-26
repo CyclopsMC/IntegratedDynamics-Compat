@@ -88,7 +88,6 @@ public final class LogicProgrammerIngredientConverters {
      * @return A bucket that is filled with the given fluid.
      */
     public static ItemStack fluidStackToItemStack(FluidStack fluidStack) {
-        // A handler-backed access is needed, as ItemAccess.forStack can not change the item from empty to filled bucket.
         ItemAccess itemAccess = ItemAccess.forHandlerIndexStrict(new ItemStacksResourceHandler(NonNullList.of(ItemStack.EMPTY, new ItemStack(Items.BUCKET))), 0);
         ResourceHandler<FluidResource> fluidHandler = itemAccess.getCapability(Capabilities.Fluid.ITEM);
         if (fluidHandler == null) {
