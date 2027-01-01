@@ -4,6 +4,8 @@ import com.refinedmods.refinedstorage.api.autocrafting.Ingredient;
 import com.refinedmods.refinedstorage.api.autocrafting.Pattern;
 import com.refinedmods.refinedstorage.api.autocrafting.PatternLayout;
 import com.refinedmods.refinedstorage.api.autocrafting.PatternType;
+import com.refinedmods.refinedstorage.api.autocrafting.calculation.CancellationToken;
+import com.refinedmods.refinedstorage.api.autocrafting.status.TaskStatus;
 import com.refinedmods.refinedstorage.api.autocrafting.task.TaskState;
 import com.refinedmods.refinedstorage.api.core.Action;
 import com.refinedmods.refinedstorage.api.network.Network;
@@ -355,8 +357,8 @@ public class GameTestsAspectsRefinedStorage {
                     StorageNetworkComponent storage = network.getComponent(StorageNetworkComponent.class);
                     storage.insert(ItemResource.ofItemStack(new ItemStack(Items.DIRT)), 1L, Action.EXECUTE, Actor.EMPTY);
                     AutocraftingNetworkComponent autocrafting = network.getComponent(AutocraftingNetworkComponent.class);
-                    autocrafting.ensureTask(ItemResource.ofItemStack(new ItemStack(Items.DIAMOND)), 1L, Actor.EMPTY,
-                            com.refinedmods.refinedstorage.api.autocrafting.calculation.CancellationToken.NONE);
+                    autocrafting.startTaskForCraftableAmount(ItemResource.ofItemStack(new ItemStack(Items.DIAMOND)), 1L, Actor.EMPTY,
+                            CancellationToken.NONE);
                 }))
                 .thenWaitUntil(() -> {
                     try {
@@ -378,7 +380,7 @@ public class GameTestsAspectsRefinedStorage {
 
     @GameTest(template = TEMPLATE_EMPTY)
     public void testRSWriteItemStackCraft(GameTestHelper helper) {
-        // Set up RS network and write aspect - no pattern available so ensureTask returns MISSING_RESOURCES, no crash
+        // Set up RS network and write aspect - no pattern available so no task is started, no crash
         setupCreativeController(helper);
         testWriteAspectSetup(POS, helper, PartTypes.INVENTORY_WRITER,
                 RefinedStorageAspects.Write.ITEMSTACK_CRAFT,
@@ -429,6 +431,36 @@ public class GameTestsAspectsRefinedStorage {
                         throw new RuntimeException(ex);
                     }
                 })
+                .thenSucceed();
+    }
+
+    @GameTest(template = TEMPLATE_EMPTY)
+    public void testRSWriteItemStackCraftNoDuplicateTasks(GameTestHelper helper) {
+        setupNetworkWithItemStorage(helper);
+        testWriteAspectSetup(POS, helper, PartTypes.INVENTORY_WRITER,
+                RefinedStorageAspects.Write.ITEMSTACK_CRAFT,
+                ValueObjectTypeItemStack.ValueItemStack.of(new ItemStack(Items.DIAMOND)));
+
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(
+                        getNetworkAt(helper, POS.west()).isPresent(), "RS network not yet initialized"))
+                .thenExecute(() -> getNetworkAt(helper, POS.west()).ifPresent(network -> {
+                    // Enough ingredients for many tasks, so only the writer's own check can prevent duplicates
+                    addPatternToNetwork(network,
+                            ItemResource.ofItemStack(new ItemStack(Items.DIRT)),
+                            ItemResource.ofItemStack(new ItemStack(Items.DIAMOND)));
+                    StorageNetworkComponent storage = network.getComponent(StorageNetworkComponent.class);
+                    storage.insert(ItemResource.ofItemStack(new ItemStack(Items.DIRT)), 64L, Action.EXECUTE, Actor.EMPTY);
+                }))
+                .thenWaitUntil(() -> helper.assertTrue(getNetworkAt(helper, POS.west())
+                        .map(network -> !network.getComponent(AutocraftingNetworkComponent.class).getStatuses().isEmpty())
+                        .orElse(false), "Crafting task was not started"))
+                .thenIdle(20)
+                .thenExecute(() -> getNetworkAt(helper, POS.west()).ifPresent(network -> {
+                    List<TaskStatus> statuses = network.getComponent(AutocraftingNetworkComponent.class).getStatuses();
+                    helper.assertValueEqual(1, statuses.size(), "crafting task count");
+                    helper.assertValueEqual(1L, statuses.get(0).info().amount(), "crafting task amount");
+                }))
                 .thenSucceed();
     }
 
@@ -534,8 +566,8 @@ public class GameTestsAspectsRefinedStorage {
                     StorageNetworkComponent storage = network.getComponent(StorageNetworkComponent.class);
                     storage.insert(ItemResource.ofItemStack(new ItemStack(Items.DIRT)), 1L, Action.EXECUTE, Actor.EMPTY);
                     AutocraftingNetworkComponent autocrafting = network.getComponent(AutocraftingNetworkComponent.class);
-                    autocrafting.ensureTask(ItemResource.ofItemStack(new ItemStack(Items.DIAMOND)), 1L, Actor.EMPTY,
-                            com.refinedmods.refinedstorage.api.autocrafting.calculation.CancellationToken.NONE);
+                    autocrafting.startTaskForCraftableAmount(ItemResource.ofItemStack(new ItemStack(Items.DIAMOND)), 1L, Actor.EMPTY,
+                            CancellationToken.NONE);
                 }))
                 // Wait until the task appears in the display panel
                 .thenWaitUntil(() -> {
@@ -599,8 +631,8 @@ public class GameTestsAspectsRefinedStorage {
                     StorageNetworkComponent storage = network.getComponent(StorageNetworkComponent.class);
                     storage.insert(ItemResource.ofItemStack(new ItemStack(Items.DIRT)), 1L, Action.EXECUTE, Actor.EMPTY);
                     AutocraftingNetworkComponent autocrafting = network.getComponent(AutocraftingNetworkComponent.class);
-                    autocrafting.ensureTask(ItemResource.ofItemStack(new ItemStack(Items.DIAMOND)), 1L, Actor.EMPTY,
-                            com.refinedmods.refinedstorage.api.autocrafting.calculation.CancellationToken.NONE);
+                    autocrafting.startTaskForCraftableAmount(ItemResource.ofItemStack(new ItemStack(Items.DIAMOND)), 1L, Actor.EMPTY,
+                            CancellationToken.NONE);
                 }))
                 // Wait until the task appears in the display panel
                 .thenWaitUntil(() -> {
@@ -665,8 +697,8 @@ public class GameTestsAspectsRefinedStorage {
                     StorageNetworkComponent storage = network.getComponent(StorageNetworkComponent.class);
                     storage.insert(ItemResource.ofItemStack(new ItemStack(Items.DIRT)), 1L, Action.EXECUTE, Actor.EMPTY);
                     AutocraftingNetworkComponent autocrafting = network.getComponent(AutocraftingNetworkComponent.class);
-                    autocrafting.ensureTask(ItemResource.ofItemStack(new ItemStack(Items.DIAMOND)), 1L, Actor.EMPTY,
-                            com.refinedmods.refinedstorage.api.autocrafting.calculation.CancellationToken.NONE);
+                    autocrafting.startTaskForCraftableAmount(ItemResource.ofItemStack(new ItemStack(Items.DIAMOND)), 1L, Actor.EMPTY,
+                            CancellationToken.NONE);
                 }))
                 // Wait until the task appears in the display panel
                 .thenWaitUntil(() -> {

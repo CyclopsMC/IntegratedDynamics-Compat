@@ -153,8 +153,18 @@ public class RefinedStorageAspects {
             }
 
             AutocraftingNetworkComponent autocrafting = network.getComponent(AutocraftingNetworkComponent.class);
+            // Only request the amount that is not being crafted yet, so repeated writes don't stack up tasks.
+            long currentlyCrafting = autocrafting.getPatternsByOutput(itemResource).stream()
+                    .map(autocrafting::getProviderByPattern)
+                    .filter(Objects::nonNull)
+                    .distinct()
+                    .mapToLong(provider -> provider.getAmount(itemResource))
+                    .sum();
+            if (currentlyCrafting >= craftCount) {
+                return;
+            }
             try {
-                autocrafting.ensureTask(itemResource, craftCount, Actor.EMPTY, CancellationToken.NONE);
+                autocrafting.startTaskForCraftableAmount(itemResource, craftCount - currentlyCrafting, Actor.EMPTY, CancellationToken.NONE);
             } catch (IllegalStateException e) {
                 // No pattern found for this item - ignore silently
             }
